@@ -1,0 +1,127 @@
+name: Synchroniser le catalogue public
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '11,26,41,56 * * * *'
+
+concurrency:
+  group: catalogue-public
+  cancel-in-progress: false
+
+jobs:
+  catalogue:
+    if: github.repository == 'Noryx202/DARK-CALL-Downloads' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Vérifier et recopier les fichiers publics
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import re
+          import shutil
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from urllib.error import URLError
+          from urllib.parse import quote, unquote
+          from urllib.request import HTTPRedirectHandler, build_opener
+
+          class SansRedirection(HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  raise URLError("Redirection hors du serveur public refusée.")
+
+          base = "https://darkcall-iw8.tail9d1e98.ts.net/catalogue/"
+          client = build_opener(SansRedirection())
+          racine = Path("catalogue")
+          manifeste = racine / "manifest.json"
+
+          def decrire(contenu):
+              document = json.loads(contenu)
+              assert document["format"] == 2 and document["application"] == "dark-call"
+              revision = document["revision"]
+              assert type(revision) is int and revision > 0
+              objets = {}
+              for mod in document["mods"]:
+                  identifiant = mod["id"]
+                  assert re.fullmatch(r"[a-z0-9_-]+", identifiant)
+                  if "files" not in mod:
+                      assert mod in ({"id": identifiant, "conserver": True}, {"id": identifiant, "retirer": True})
+                      continue
+                  for objet in [*mod["files"], mod["image"]]:
+                      if objet is None:
+                          continue
+                      url, empreinte, taille = objet["url"], objet["sha256"], objet["bytes"]
+                      chemin = unquote(url)
+                      segments = chemin.split("/")
+                      assert re.fullmatch(r"[a-f0-9]{64}", empreinte)
+                      assert type(taille) is int and 0 <= taille <= 95 * 1024**2
+                      assert segments[:3] == ["mods", "iw8", identifiant]
+                      suite = segments[4:] if segments[3:4] == ["media"] else segments[3:]
+                      assert len(suite) > 1 and suite[0] == empreinte
+                      assert all(re.fullmatch(r"[a-zA-Z0-9_. -]+", s) and not s.endswith((".", " ")) for s in segments)
+                      assert quote(chemin, safe="/") == url
+                      assert chemin not in objets or objets[chemin] == (url, empreinte, taille)
+                      objets[chemin] = (url, empreinte, taille)
+              return revision, objets
+
+          try:
+              with client.open(base + "manifest.json", timeout=15) as flux:
+                  contenu = flux.read(8 * 1024**2 + 1)
+          except (OSError, TimeoutError):
+              print("Serveur local indisponible. Le miroir actuel reste disponible.")
+              raise SystemExit(0)
+          assert len(contenu) <= 8 * 1024**2
+          revision, objets = decrire(contenu)
+          ancien = manifeste.read_bytes() if manifeste.is_file() else b""
+          revision_precedente, anciens_objets = decrire(ancien) if ancien else (0, {})
+          if revision < revision_precedente:
+              raise SystemExit("La révision locale a reculé.")
+          if revision == revision_precedente and contenu != ancien:
+              raise SystemExit("La révision locale n’a pas changé avec le manifeste.")
+
+          with TemporaryDirectory() as dossier:
+              temporaire = Path(dossier)
+              for chemin, (url, empreinte, taille) in objets.items():
+                  cible = racine / chemin
+                  if cible.is_file() and cible.stat().st_size == taille:
+                      with cible.open("rb") as fichier:
+                          if hashlib.file_digest(fichier, "sha256").hexdigest() == empreinte:
+                              continue
+                  copie = temporaire / chemin
+                  copie.parent.mkdir(parents=True, exist_ok=True)
+                  calcul, restant = hashlib.sha256(), taille
+                  with copie.open("wb") as fichier, client.open(base + url, timeout=20) as flux:
+                      while bloc := flux.read(min(restant + 1, 1024 * 1024)):
+                          restant -= len(bloc)
+                          assert restant >= 0, "Objet trop grand."
+                          calcul.update(bloc)
+                          fichier.write(bloc)
+                  assert restant == 0 and calcul.hexdigest() == empreinte, "Objet public invalide."
+              for chemin in objets:
+                  copie = temporaire / chemin
+                  if copie.is_file():
+                      cible = racine / chemin
+                      cible.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copyfile(copie, cible)
+          for chemin in anciens_objets.keys() - objets.keys():
+              (racine / chemin).unlink(missing_ok=True)
+          racine.mkdir(exist_ok=True)
+          manifeste.write_bytes(contenu)
+          PY
+      - name: Publier la révision du catalogue
+        shell: bash
+        run: |
+          git add -- catalogue
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Synchroniser le catalogue public DARK CALL'
+          git push origin HEAD:main
