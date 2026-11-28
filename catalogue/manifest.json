@@ -1,7 +1,7 @@
 {
   "format": 2,
   "application": "dark-call",
-  "revision": 9,
+  "revision": 10,
   "game": {
     "id": "iw8",
     "name": "IW8 Warzone",
@@ -30,10 +30,10 @@
     }
   ],
   "app_update": {
-    "version": "1.2.2",
-    "url": "app/windows-x64/1.2.2/09dcac66eba53e5c13457760b97fc814e08a7cb9b83e4c06ddb522153ce7bcdd/DARK-CALL-Setup.exe",
-    "sha256": "09dcac66eba53e5c13457760b97fc814e08a7cb9b83e4c06ddb522153ce7bcdd",
-    "bytes": 44716876,
-    "signature": "mtRd4E57v0iDx0Z9ZENxgLgFV61txehMUcRe1GtZfvVWfQSBd8GAzvP5LaZWO0ZejjdwswotkzVs+o/Gewb+DA=="
+    "version": "1.2.7",
+    "url": "app/windows-x64/1.2.7/c4d961cdab73ae9712fe612f96b508361d2ced2ed803e1d8b408f874313e938f/DARK-CALL-Setup.exe",
+    "sha256": "c4d961cdab73ae9712fe612f96b508361d2ced2ed803e1d8b408f874313e938f",
+    "bytes": 44777017,
+    "signature": "GTiphSxr3UHKXR5nf2hvdZ/wwRQCxQE77IBrgr0Lhethx0K9DqHitpy70iKclv/ik6C47+WDUVmIFn5KU8D9AQ=="
   }
 }
