@@ -1,0 +1,39 @@
+{
+  "format": 2,
+  "application": "dark-call",
+  "revision": 9,
+  "game": {
+    "id": "iw8",
+    "name": "IW8 Warzone",
+    "mods_subdir": ".iw8-mod/custom_scripts"
+  },
+  "mods": [
+    {
+      "id": "ranked",
+      "game": "iw8",
+      "title": "Ranked",
+      "description": "",
+      "version": "BETA",
+      "changelog": "",
+      "image": null,
+      "files": [
+        {
+          "path": "darkcall_ranked.gsc",
+          "url": "mods/iw8/ranked/84bd1e9905bcb652a2946daeea20a3bdd3a665311a145a4906b6023191ed4cd8/darkcall_ranked.gsc",
+          "sha256": "84bd1e9905bcb652a2946daeea20a3bdd3a665311a145a4906b6023191ed4cd8",
+          "bytes": 2598
+        }
+      ],
+      "replaces": [],
+      "dependencies": [],
+      "conflicts": []
+    }
+  ],
+  "app_update": {
+    "version": "1.2.2",
+    "url": "app/windows-x64/1.2.2/09dcac66eba53e5c13457760b97fc814e08a7cb9b83e4c06ddb522153ce7bcdd/DARK-CALL-Setup.exe",
+    "sha256": "09dcac66eba53e5c13457760b97fc814e08a7cb9b83e4c06ddb522153ce7bcdd",
+    "bytes": 44716876,
+    "signature": "mtRd4E57v0iDx0Z9ZENxgLgFV61txehMUcRe1GtZfvVWfQSBd8GAzvP5LaZWO0ZejjdwswotkzVs+o/Gewb+DA=="
+  }
+}
