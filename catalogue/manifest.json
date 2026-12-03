@@ -1,7 +1,7 @@
 {
   "format": 2,
   "application": "dark-call",
-  "revision": 12,
+  "revision": 15,
   "game": {
     "id": "iw8",
     "name": "IW8 Warzone",
@@ -11,6 +11,32 @@
     {
       "id": "ranked",
       "retirer": true
+    },
+    {
+      "id": "bot",
+      "game": "iw8",
+      "title": "Bot",
+      "description": "",
+      "version": "0.1",
+      "changelog": "",
+      "image": null,
+      "files": [
+        {
+          "path": "Bots.gsc",
+          "url": "mods/iw8/bot/229c4551bfd79a31b98d39e247910ad7b40b57e7ff48c4cb0e5891c4af2a6218/Bots.gsc",
+          "sha256": "229c4551bfd79a31b98d39e247910ad7b40b57e7ff48c4cb0e5891c4af2a6218",
+          "bytes": 2977
+        },
+        {
+          "path": "iw10.gsc",
+          "url": "mods/iw8/bot/b03e83cc856ef9f64e3578322cfa1a536fe9b97306aab9304fcb462574078175/iw10.gsc",
+          "sha256": "b03e83cc856ef9f64e3578322cfa1a536fe9b97306aab9304fcb462574078175",
+          "bytes": 208908
+        }
+      ],
+      "replaces": [],
+      "dependencies": [],
+      "conflicts": []
     }
   ],
   "app_update": {
